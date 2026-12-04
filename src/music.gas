@@ -61,7 +61,7 @@ sw_source	.equr	r16
 sw_samples	.equr	r17
 sw_dest		.equr	r18
 sw_sample	.equr	r19
-sw_combined	.equr	r20
+sw_bus_read	.equr	r20
 sw_zero		.equr	r21
 sw_looppoint .equr	r22
 
@@ -83,14 +83,16 @@ sw_looppoint .equr	r22
 	
 	load	(sw_source),sw_sample		; delay slotted
 satloop:
-	store	sw_zero,(sw_source)         ; clear internal buffer as written to external buffer
-	sharq	#8,sw_sample                ; 32 to 24 bit conversion
+	store	sw_zero,(sw_source)
+	loadw	(sw_dest),sw_bus_read
+	sharq	#8,sw_sample
 	addq	#4,sw_source
-	sat16s	sw_sample                   ; saturate to 16 bits
+	sat16s	sw_sample
 
+	or		sw_bus_read,sw_bus_read
 	storew	sw_sample,(sw_dest)
-	addqmod	#4,sw_dest					; leave every other word for sfx
-		
+	addqmod	#4,sw_dest
+
 	subq	#1,sw_samples
 	jump	NE,(sw_looppoint)
 	load	(sw_source),sw_sample		; delay slot
